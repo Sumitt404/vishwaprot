@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vishwa Architects | Premium Architectural Design in Shirpur</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Montserrat', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            green: '#2A5D5A', // Extracted from logo
+                            gold: '#E3A736',  // Extracted from logo
+                            dark: '#0a0a0a',
+                            light: '#f4f4f0'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- GSAP & Lenis for Smooth 3D Scrolling -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Custom Styles for 3D & Immersive Effects */
+        body {
+            background-color: #0a0a0a;
+            color: #f4f4f0;
+            overflow-x: hidden;
+        }
+
+        /* Hide scrollbar for a cleaner look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2A5D5A;
+            border-radius: 4px;
+        }
+
+        .text-outline {
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(227, 167, 54, 0.5);
+        }
+
+        /* 3D Gallery Container */
+        .gallery-container {
+            perspective: 1000px;
+        }
+        
+        .gallery-item {
+            transform-style: preserve-3d;
+            transition: transform 0.1s ease-out;
+            will-change: transform;
+        }
+
+        .gallery-image-wrapper {
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .gallery-image-wrapper::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(10,10,10,0.9) 0%, rgba(10,10,10,0) 50%);
+            pointer-events: none;
+        }
+
+        /* Loader */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background-color: #0a0a0a;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .image-reveal {
+            clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%);
+        }
+
+        /* Audio Player custom styling */
+        .audio-progress {
+            appearance: none;
+            width: 100%;
+            height: 4px;
+            background: #333;
+            border-radius: 2px;
+            outline: none;
+            cursor: pointer;
+        }
+        .audio-progress::-webkit-slider-thumb {
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #E3A736;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .audio-progress::-webkit-slider-thumb:hover {
+            transform: scale(1.5);
+        }
+    </style>
+</head>
+<body class="selection:bg-brand-gold selection:text-brand-dark">
+
+    <!-- Preloader -->
+    <div id="loader">
+        <img src="Gemini_Generated_Image_nasdwunasdwunasd.jpg" alt="Vishwa Architects Logo" class="w-48 h-48 object-contain mb-8 rounded-xl shadow-2xl opacity-0" id="loader-logo">
+        <div class="w-48 h-1 bg-zinc-800 rounded-full overflow-hidden">
+            <div id="loader-bar" class="h-full bg-brand-gold w-0"></div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 mix-blend-difference px-6 py-6 md:px-12 flex justify-between items-center transition-all duration-300">
+        <div class="text-xl md:text-2xl font-serif font-bold tracking-widest text-white uppercase flex items-center gap-3">
+            <img src="Gemini_Generated_Image_nasdwunasdwunasd.jpg" class="w-10 h-10 object-cover rounded-md" alt="Logo">
+            <span>Vishwa</span>
+        </div>
+        <button class="text-white hover:text-brand-gold transition-colors flex items-center gap-2 text-sm uppercase tracking-widest group">
+            <span class="hidden md:block">Menu</span>
+            <i data-lucide="menu" class="w-6 h-6 group-hover:rotate-180 transition-transform duration-500"></i>
+        </button>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative h-screen w-full flex items-center justify-center overflow-hidden">
+        <!-- Parallax Background -->
+        <div class="absolute inset-0 w-full h-[120%] -top-[10%] z-0" id="hero-bg">
+            <img src="p7.jpg" alt="Luxury Architecture" class="w-full h-full object-cover object-center opacity-40 brightness-75">
+            <div class="absolute inset-0 bg-gradient-to-b from-brand-dark/30 via-transparent to-brand-dark"></div>
+        </div>
+
+        <div class="relative z-10 text-center px-4 flex flex-col items-center mt-20">
+            <h2 class="text-brand-gold uppercase tracking-[0.3em] text-xs md:text-sm font-semibold mb-6 hero-el opacity-0 translate-y-8">Shirpur, Maharashtra</h2>
+            <h1 class="text-5xl md:text-7xl lg:text-9xl font-serif font-bold text-white leading-tight hero-el opacity-0 translate-y-12">
+                Crafting <br>
+                <span class="text-outline italic">Timeless</span> Spaces
+            </h1>
+            <p class="mt-8 max-w-lg text-zinc-400 font-light text-sm md:text-base hero-el opacity-0 translate-y-8">
+                We blend visionary design with structural excellence to shape the future of residential and commercial environments.
+            </p>
+            <div class="mt-12 hero-el opacity-0">
+                <div class="w-[1px] h-24 bg-gradient-to-b from-brand-gold to-transparent mx-auto"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Introduction / About -->
+    <section class="py-32 px-6 md:px-12 lg:px-24 bg-brand-dark relative z-10">
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row gap-16 items-center">
+            <div class="lg:w-1/2">
+                <h3 class="text-brand-gold uppercase tracking-widest text-sm mb-4 font-semibold">The Philosophy</h3>
+                <h2 class="text-3xl md:text-5xl font-serif leading-tight mb-8">Architecture is not just about building walls; it's about crafting experiences.</h2>
+                <p class="text-zinc-400 font-light leading-relaxed mb-6">
+                    Based in the vibrant city of Shirpur, Vishwa Architects brings a deeply rooted understanding of Indian aesthetics fused with modern minimalism. From palatial residential elevations to highly functional commercial spaces, our portfolio reflects a relentless pursuit of perfection.
+                </p>
+                <button class="group relative px-8 py-4 border border-zinc-700 hover:border-brand-gold transition-colors overflow-hidden">
+                    <span class="relative z-10 text-sm tracking-widest uppercase font-medium group-hover:text-brand-dark transition-colors duration-300">Discover Our Firm</span>
+                    <div class="absolute inset-0 bg-brand-gold transform -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-out z-0"></div>
+                </button>
+            </div>
+            <div class="lg:w-1/2 relative">
+                <div class="aspect-[4/5] w-full max-w-md mx-auto relative group overflow-hidden image-reveal rounded-lg" id="about-image">
+                    <img src="p1.jpg" alt="Modern Elevation" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700">
+                    <div class="absolute inset-0 border border-brand-gold/20 m-4 rounded-lg pointer-events-none"></div>
+                </div>
+                <!-- Floating Badge -->
+                <div class="absolute -bottom-8 -left-8 md:-left-16 bg-zinc-900 border border-zinc-800 p-6 rounded-lg shadow-2xl flex items-center gap-4 hidden sm:flex">
+                    <div class="text-brand-gold font-serif text-5xl font-bold">10+</div>
+                    <div class="text-xs uppercase tracking-widest text-zinc-400 font-semibold leading-relaxed">Years of<br>Excellence</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3D Immersive Portfolio Scroll -->
+    <section class="portfolio-section bg-zinc-950 relative overflow-hidden py-24">
+        <div class="container mx-auto px-6 md:px-12 mb-16 relative z-10">
+            <h3 class="text-brand-green uppercase tracking-widest text-sm mb-2 font-semibold font-sans">Selected Works</h3>
+            <h2 class="text-4xl md:text-6xl font-serif text-white">Our Masterpieces</h2>
+        </div>
+
+        <!-- Horizontal Scroll Container -->
+        <div class="gallery-wrapper w-full overflow-hidden h-screen flex items-center">
+            <div class="gallery-container flex h-[70vh] items-center px-[10vw] gap-[10vw] w-[400vw]">
+                
+                <!-- Project 1 -->
+                <div class="gallery-item relative w-[80vw] md:w-[45vw] lg:w-[35vw] h-full flex-shrink-0 group">
+                    <div class="gallery-image-wrapper w-full h-full">
+                        <img src="p7.jpg" alt="Shanti Kunj Night" class="w-full h-full object-cover project-img">
+                    </div>
+                    <div class="absolute bottom-0 left-0 p-8 w-full transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                        <p class="text-brand-gold text-xs tracking-[0.2em] uppercase mb-2">Residential / Elevation</p>
+                        <h3 class="text-2xl md:text-4xl font-serif text-white">Shanti Kunj</h3>
+                    </div>
+                </div>
+
+                <!-- Project 2 -->
+                <div class="gallery-item relative w-[80vw] md:w-[45vw] lg:w-[35vw] h-full flex-shrink-0 group">
+                    <div class="gallery-image-wrapper w-full h-full">
+                        <img src="p3.jpg" alt="Modern Office Interior" class="w-full h-full object-cover project-img">
+                    </div>
+                    <div class="absolute bottom-0 left-0 p-8 w-full transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                        <p class="text-brand-gold text-xs tracking-[0.2em] uppercase mb-2">Commercial / Interior</p>
+                        <h3 class="text-2xl md:text-4xl font-serif text-white">Executive Workspace</h3>
+                    </div>
+                </div>
+
+                <!-- Project 3 -->
+                <div class="gallery-item relative w-[80vw] md:w-[45vw] lg:w-[35vw] h-full flex-shrink-0 group">
+                    <div class="gallery-image-wrapper w-full h-full">
+                        <img src="p5.jpg" alt="Luxury Kitchen" class="w-full h-full object-cover project-img">
+                    </div>
+                    <div class="absolute bottom-0 left-0 p-8 w-full transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                        <p class="text-brand-gold text-xs tracking-[0.2em] uppercase mb-2">Residential / Interior</p>
+                        <h3 class="text-2xl md:text-4xl font-serif text-white">The Culinary Hearth</h3>
+                    </div>
+                </div>
+
+                <!-- Project 4 -->
+                <div class="gallery-item relative w-[80vw] md:w-[45vw] lg:w-[35vw] h-full flex-shrink-0 group">
+                    <div class="gallery-image-wrapper w-full h-full">
+                        <img src="p4.jpg" alt="Commercial Storefront" class="w-full h-full object-cover project-img">
+                    </div>
+                    <div class="absolute bottom-0 left-0 p-8 w-full transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                        <p class="text-brand-gold text-xs tracking-[0.2em] uppercase mb-2">Retail / Commercial</p>
+                        <h3 class="text-2xl md:text-4xl font-serif text-white">Boutique Storefront</h3>
+                    </div>
+                </div>
+
+                <!-- Project 5 -->
+                <div class="gallery-item relative w-[80vw] md:w-[45vw] lg:w-[35vw] h-full flex-shrink-0 group">
+                    <div class="gallery-image-wrapper w-full h-full">
+                        <img src="p6.jpg" alt="Master Bedroom" class="w-full h-full object-cover project-img">
+                    </div>
+                    <div class="absolute bottom-0 left-0 p-8 w-full transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                        <p class="text-brand-gold text-xs tracking-[0.2em] uppercase mb-2">Residential / Interior</p>
+                        <h3 class="text-2xl md:text-4xl font-serif text-white">Tranquil Suite</h3>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Client Testimonials with Audio -->
+    <section class="py-32 bg-zinc-900 relative">
+        <div class="absolute inset-0 opacity-5" style="background-image: radial-gradient(#E3A736 1px, transparent 1px); background-size: 30px 30px;"></div>
+        <div class="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
+            <div class="text-center mb-20">
+                <i data-lucide="mic" class="w-8 h-8 mx-auto text-brand-gold mb-6"></i>
+                <h2 class="text-3xl md:text-5xl font-serif mb-4">Voices of Trust</h2>
+                <p class="text-zinc-400 max-w-2xl mx-auto">Hear directly from our clients in Shirpur about their journey with Vishwa Architects.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Audio Card 1 -->
+                <div class="bg-zinc-950 p-8 rounded-2xl border border-zinc-800 shadow-xl hover:border-brand-green/50 transition-colors">
+                    <div class="flex items-start justify-between mb-8">
+                        <div>
+                            <h4 class="text-xl font-serif text-white">Mr. Rahul Patil</h4>
+                            <p class="text-sm text-brand-gold uppercase tracking-widest mt-1">Shanti Kunj Residence</p>
+                        </div>
+                        <i data-lucide="quote" class="w-8 h-8 text-zinc-700"></i>
+                    </div>
+                    <p class="text-zinc-400 text-sm mb-8 italic">"Vishwa Architects brought our dream home to life. The elevation is the talk of the town, and their attention to detail in the interiors is unmatched."</p>
+                    
+                    <!-- Custom Audio Player UI -->
+                    <div class="flex items-center gap-4 bg-zinc-900 rounded-full p-2 pr-6 border border-zinc-800">
+                        <button class="w-12 h-12 rounded-full bg-brand-green flex items-center justify-center text-white hover:bg-brand-gold transition-colors audio-play-btn" data-target="audio1">
+                            <i data-lucide="play" class="w-5 h-5 ml-1 icon-play"></i>
+                            <i data-lucide="pause" class="w-5 h-5 hidden icon-pause"></i>
+                        </button>
+                        <div class="flex-1">
+                            <div class="flex justify-between text-[10px] text-zinc-500 font-mono mb-1">
+                                <span class="time-current">0:00</span>
+                                <span class="time-total">0:45</span>
+                            </div>
+                            <input type="range" min="0" max="100" value="0" class="audio-progress w-full">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Audio Card 2 -->
+                <div class="bg-zinc-950 p-8 rounded-2xl border border-zinc-800 shadow-xl hover:border-brand-green/50 transition-colors">
+                    <div class="flex items-start justify-between mb-8">
+                        <div>
+                            <h4 class="text-xl font-serif text-white">Dr. Anita Sharma</h4>
+                            <p class="text-sm text-brand-gold uppercase tracking-widest mt-1">Commercial Clinic</p>
+                        </div>
+                        <i data-lucide="quote" class="w-8 h-8 text-zinc-700"></i>
+                    </div>
+                    <p class="text-zinc-400 text-sm mb-8 italic">"The optimal use of space in my new clinic is brilliant. They understood my requirement for a soothing yet professional environment instantly."</p>
+                    
+                    <!-- Custom Audio Player UI -->
+                    <div class="flex items-center gap-4 bg-zinc-900 rounded-full p-2 pr-6 border border-zinc-800">
+                        <button class="w-12 h-12 rounded-full bg-brand-green flex items-center justify-center text-white hover:bg-brand-gold transition-colors audio-play-btn" data-target="audio2">
+                            <i data-lucide="play" class="w-5 h-5 ml-1 icon-play"></i>
+                            <i data-lucide="pause" class="w-5 h-5 hidden icon-pause"></i>
+                        </button>
+                        <div class="flex-1">
+                            <div class="flex justify-between text-[10px] text-zinc-500 font-mono mb-1">
+                                <span class="time-current">0:00</span>
+                                <span class="time-total">1:12</span>
+                            </div>
+                            <input type="range" min="0" max="100" value="0" class="audio-progress w-full">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black pt-24 pb-8 border-t border-zinc-900 relative overflow-hidden">
+        <!-- Giant Logo Background -->
+        <div class="absolute inset-0 flex items-center justify-center opacity-[0.03] pointer-events-none">
+            <img src="Gemini_Generated_Image_nasdwunasdwunasd.jpg" alt="BG" class="w-[80vw] h-[80vw] object-contain grayscale blur-sm">
+        </div>
+
+        <div class="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-20">
+                <div class="lg:col-span-2">
+                    <div class="flex items-center gap-4 mb-6">
+                        <img src="Gemini_Generated_Image_nasdwunasdwunasd.jpg" class="w-16 h-16 rounded-lg bg-white" alt="Vishwa Architects">
+                        <h2 class="text-3xl font-serif text-white uppercase tracking-widest">Vishwa</h2>
+                    </div>
+                    <p class="text-zinc-400 max-w-sm font-light text-sm leading-loose">
+                        Elevating architectural standards in Shirpur and beyond. We design spaces that inspire, function, and endure through time.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold uppercase tracking-widest text-sm mb-6">Connect</h4>
+                    <ul class="space-y-4 text-zinc-400 text-sm font-light">
+                        <li><a href="#" class="hover:text-brand-gold transition-colors">Instagram</a></li>
+                        <li><a href="#" class="hover:text-brand-gold transition-colors">LinkedIn</a></li>
+                        <li><a href="#" class="hover:text-brand-gold transition-colors">Facebook</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold uppercase tracking-widest text-sm mb-6">Contact</h4>
+                    <ul class="space-y-4 text-zinc-400 text-sm font-light">
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-brand-gold mt-1 flex-shrink-0"></i>
+                            <span>Main St, near prominent landmark, Shirpur, Maharashtra 425405</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i data-lucide="phone" class="w-4 h-4 text-brand-gold"></i>
+                            <span>+91 98765 43210</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i data-lucide="mail" class="w-4 h-4 text-brand-gold"></i>
+                            <span>studio@vishwaarchitects.com</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-zinc-800 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-zinc-500 uppercase tracking-widest">
+                <p>&copy; 2026 Vishwa Architects. All rights reserved.</p>
+                <p class="mt-4 md:mt-0">Design with Precision</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Register GSAP Plugins
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Initialize Smooth Scrolling (Lenis)
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            direction: 'vertical',
+            gestureDirection: 'vertical',
+            smooth: true,
+            mouseMultiplier: 1,
+            smoothTouch: false,
+            touchMultiplier: 2,
+            infinite: false,
+        });
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // Integrate Lenis with GSAP ScrollTrigger
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time) => {
+            lenis.raf(time * 1000);
+        });
+        gsap.ticker.lagSmoothing(0, 0);
+
+        // --- Loader Animation ---
+        window.addEventListener('load', () => {
+            const tl = gsap.timeline();
+            
+            tl.to("#loader-logo", { opacity: 1, duration: 1, ease: "power2.out" })
+              .to("#loader-bar", { width: "100%", duration: 1.5, ease: "power4.inOut" }, "-=0.5")
+              .to("#loader", { yPercent: -100, duration: 1, ease: "expo.inOut", delay: 0.2 })
+              .from(".hero-el", {
+                  y: 50,
+                  opacity: 0,
+                  duration: 1,
+                  stagger: 0.2,
+                  ease: "power3.out"
+              }, "-=0.3");
+        });
+
+        // --- Hero Parallax ---
+        gsap.to("#hero-bg", {
+            yPercent: 30,
+            ease: "none",
+            scrollTrigger: {
+                trigger: "header",
+                start: "top top",
+                end: "bottom top",
+                scrub: true
+            }
+        });
+
+        // --- About Section Image Reveal ---
+        gsap.to(".image-reveal", {
+            clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)",
+            duration: 1.5,
+            ease: "power4.out",
+            scrollTrigger: {
+                trigger: "#about-image",
+                start: "top 80%",
+            }
+        });
+
+        // --- 3D Horizontal Gallery Scroll ---
+        const galleryWrapper = document.querySelector('.gallery-wrapper');
+        const galleryContainer = document.querySelector('.gallery-container');
+        const galleryItems = gsap.utils.toArray('.gallery-item');
+
+        // Calculate total scroll amount based on container width minus viewport width
+        let getScrollAmount = () => -(galleryContainer.scrollWidth - window.innerWidth);
+
+        const tween = gsap.to(galleryContainer, {
+            x: getScrollAmount,
+            ease: "none"
+        });
+
+        ScrollTrigger.create({
+            trigger: ".portfolio-section",
+            start: "top top",
+            end: () => `+=${getScrollAmount() * -1}`,
+            pin: true,
+            animation: tween,
+            scrub: 1,
+            invalidateOnRefresh: true
+        });
+
+        // 3D Parallax effect on images during horizontal scroll
+        galleryItems.forEach(item => {
+            const img = item.querySelector('img');
+            gsap.to(img, {
+                xPercent: 20, // Move image slightly within its wrapper
+                ease: "none",
+                scrollTrigger: {
+                    trigger: item,
+                    containerAnimation: tween,
+                    start: "left right",
+                    end: "right left",
+                    scrub: true
+                }
+            });
+        });
+
+        // --- Interactive 3D Hover Depth Effect ---
+        galleryItems.forEach(item => {
+            item.addEventListener('mousemove', (e) => {
+                const rect = item.getBoundingClientRect();
+                // Calculate mouse position relative to center of element (-1 to 1)
+                const x = (e.clientX - rect.left - rect.width / 2) / (rect.width / 2);
+                const y = (e.clientY - rect.top - rect.height / 2) / (rect.height / 2);
+                
+                // Apply subtle 3D rotation
+                gsap.to(item, {
+                    rotationY: x * 10,
+                    rotationX: -y * 10,
+                    transformPerspective: 1000,
+                    ease: "power1.out",
+                    duration: 0.5
+                });
+            });
+
+            item.addEventListener('mouseleave', () => {
+                // Reset rotation
+                gsap.to(item, {
+                    rotationY: 0,
+                    rotationX: 0,
+                    ease: "power3.out",
+                    duration: 0.8
+                });
+            });
+        });
+
+        // --- Audio Player Simulation (Premium UI without needing external files) ---
+        const playBtns = document.querySelectorAll('.audio-play-btn');
+        
+        // Active audio simulator state
+        let activeSimulators = {};
+
+        playBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const targetId = this.getAttribute('data-target');
+                const container = this.parentElement;
+                const progressBar = container.querySelector('.audio-progress');
+                const timeCurrent = container.querySelector('.time-current');
+                
+                const iconPlay = this.querySelector('.icon-play');
+                const iconPause = this.querySelector('.icon-pause');
+                
+                const isPlaying = !iconPlay.classList.contains('hidden');
+                
+                // Parse total time (e.g., "0:45" to 45 seconds)
+                const totalTimeStr = container.querySelector('.time-total').innerText;
+                const totalSeconds = parseInt(totalTimeStr.split(':')[0]) * 60 + parseInt(totalTimeStr.split(':')[1]);
+
+                if (isPlaying) {
+                    // Start Playing
+                    iconPlay.classList.add('hidden');
+                    iconPause.classList.remove('hidden');
+                    
+                    if(!activeSimulators[targetId]) {
+                        activeSimulators[targetId] = { currentSec: parseInt(progressBar.value) * totalSeconds / 100 || 0, interval: null };
+                    }
+
+                    activeSimulators[targetId].interval = setInterval(() => {
+                        activeSimulators[targetId].currentSec += 0.1; // update every 100ms
+                        
+                        // Update Progress Bar
+                        let percentage = (activeSimulators[targetId].currentSec / totalSeconds) * 100;
+                        progressBar.value = percentage;
+                        
+                        // Update Time Text
+                        let currentSecFloor = Math.floor(activeSimulators[targetId].currentSec);
+                        let m = Math.floor(currentSecFloor / 60);
+                        let s = currentSecFloor % 60;
+                        timeCurrent.innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
+
+                        // Auto-stop at end
+                        if (activeSimulators[targetId].currentSec >= totalSeconds) {
+                            clearInterval(activeSimulators[targetId].interval);
+                            iconPause.classList.add('hidden');
+                            iconPlay.classList.remove('hidden');
+                            activeSimulators[targetId].currentSec = 0;
+                            progressBar.value = 0;
+                            timeCurrent.innerText = "0:00";
+                        }
+                    }, 100);
+
+                } else {
+                    // Pause
+                    iconPause.classList.add('hidden');
+                    iconPlay.classList.remove('hidden');
+                    clearInterval(activeSimulators[targetId].interval);
+                }
+            });
+            
+            // Allow manual seek
+            const progressBar = btn.parentElement.querySelector('.audio-progress');
+            progressBar.addEventListener('input', function() {
+                const targetId = btn.getAttribute('data-target');
+                const container = btn.parentElement;
+                const timeCurrent = container.querySelector('.time-current');
+                const totalTimeStr = container.querySelector('.time-total').innerText;
+                const totalSeconds = parseInt(totalTimeStr.split(':')[0]) * 60 + parseInt(totalTimeStr.split(':')[1]);
+                
+                let newCurrentSec = (this.value / 100) * totalSeconds;
+                
+                if(activeSimulators[targetId]) {
+                    activeSimulators[targetId].currentSec = newCurrentSec;
+                } else {
+                    activeSimulators[targetId] = { currentSec: newCurrentSec, interval: null };
+                }
+                
+                let m = Math.floor(newCurrentSec / 60);
+                let s = Math.floor(newCurrentSec % 60);
+                timeCurrent.innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
+            });
+        });
+
+    </script>
+</body>
+</html>
